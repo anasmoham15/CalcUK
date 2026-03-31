@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalcUK — Free UK Calculators</title>
+<meta name="description" content="Free UK calculators for stamp duty, income tax, council tax, mortgage, and more. Fast, accurate, no sign-up needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- Google AdSense placeholder — replace with your publisher ID -->
+<!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --bg2: #eee8d8;
+    --ink: #1a1208;
+    --ink2: #5c4f3a;
+    --accent: #c8410a;
+    --accent2: #e8691a;
+    --card: #fffdf7;
+    --border: #d8cebc;
+    --mono: 'DM Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: var(--serif);
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent2); }
+  nav ul {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+  }
+  nav a {
+    color: var(--bg2);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--accent2); }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 120%, rgba(200,65,10,0.35) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border: 1px solid rgba(232,105,26,0.4);
+    padding: 0.3em 0.9em;
+    border-radius: 2px;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent2);
+  }
+  .hero p {
+    font-size: 1.05rem;
+    color: #b8a898;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+  .hero-search {
+    display: flex;
+    max-width: 440px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .hero-search input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--bg);
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    padding: 0.75rem 1rem;
+  }
+  .hero-search input::placeholder { color: #7a6e62; }
+  .hero-search button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0 1.2rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .hero-search button:hover { background: var(--accent2); }
+
+  /* ── AD BANNER ── */
+  .ad-banner {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    padding: 1rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--ink2);
+    text-transform: uppercase;
+  }
+  /* Replace this div content with your AdSense leaderboard (728×90) code */
+
+  /* ── LAYOUT ── */
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  /* ── CALCULATOR GRID ── */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .calc-tabs {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .tab-btn {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.45em 0.9em;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink2);
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tab-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* ── CALCULATOR CARD ── */
+  .calc-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: none;
+  }
+  .calc-card.active { display: block; }
+
+  .calc-header {
+    background: var(--ink);
+    color: var(--bg);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .calc-icon {
+    font-size: 1.4rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    background: rgba(232,105,26,0.2);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .calc-header h2 {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+  .calc-header p {
+    font-size: 0.78rem;
+    color: #9a8e82;
+    font-weight: 300;
+  }
+
+  .calc-body { padding: 1.5rem; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .field-row.single { grid-template-columns: 1fr; }
+
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink2);
+    margin-bottom: 0.4rem;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+
+  .calc-btn {
+    width: 100%;
+    padding: 0.85rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: background 0.2s;
+  }
+  .calc-btn:hover { background: var(--accent2); }
+
+  .result-box {
+    margin-top: 1.25rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.2rem;
+    display: none;
+  }
+  .result-box.show { display: block; }
+  .result-main {
+    font-family: var(--serif);
+    font-size: 2rem;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  .result-label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink2);
+    margin-bottom: 0.3rem;
+  }
+  .result-breakdown {
+    margin-top: 1rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.9rem;
+  }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    padding: 0.25rem 0;
+    color: var(--ink2);
+  }
+  .breakdown-row strong { color: var(--ink); font-family: var(--mono); }
+
+  /* ── SIDEBAR ── */
+  .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .side-widget {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .side-widget-head {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink2);
+  }
+  .side-widget-body { padding: 1rem; }
+
+  /* Ad sidebar placeholder */
+  .ad-sidebar {
+    background: var(--bg2);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .quick-link {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--bg2);
+    cursor: pointer;
+    transition: color 0.15s;
+    font-size: 0.88rem;
+  }
+  .quick-link:last-child { border-bottom: none; }
+  .quick-link:hover { color: var(--accent); }
+  .quick-link-icon { font-size: 1rem; width: 1.4rem; text-align: center; }
+
+  /* fact widget */
+  .fact-tag {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+  .fact-val {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 0.15rem;
+  }
+  .fact-desc { font-size: 0.8rem; color: var(--ink2); line-height: 1.5; }
+  .fact-sep { border: none; border-top: 1px solid var(--border); margin: 0.75rem 0; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: #6a5e52;
+    padding: 2rem;
+    text-align: center;
+    font-size: 0.8rem;
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+    margin-top: 2rem;
+  }
+  footer a { color: #8a7e72; text-decoration: none; }
+
+  @media (max-width: 768px) {
+    .page { grid-template-columns: 1fr; }
+    .field-row { grid-template-columns: 1fr; }
+    nav ul { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Calc<span>UK</span></div>
+  <ul>
+    <li><a href="#calculators">Calculators</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">Free · No sign-up · Updated 2025</div>
+  <h1>UK calculators that<br><em>actually make sense</em></h1>
+  <p>Stamp duty, income tax, mortgage, council tax — all the numbers you need, fast.</p>
+  <div class="hero-search">
+    <input type="text" id="searchInput" placeholder="Search a calculator..." oninput="filterCalcs(this.value)">
+    <button>Go</button>
+  </div>
+</div>
+
+<!-- Ad Banner -->
+<div class="ad-banner">
+  Advertisement — replace with AdSense leaderboard (728×90)
+  <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX" data-ad-format="auto"></ins> -->
+</div>
+
+<div class="page" id="calculators">
+  <div>
+    <div class="section-label">Choose a calculator</div>
+    <div class="calc-tabs">
+      <button class="tab-btn active" onclick="showCalc('stamp', this)">🏠 Stamp Duty</button>
+      <button class="tab-btn" onclick="showCalc('tax', this)">💷 Income Tax</button>
+      <button class="tab-btn" onclick="showCalc('mortgage', this)">🏦 Mortgage</button>
+      <button class="tab-btn" onclick="showCalc('ni', this)">🪪 NI Contributions</button>
+      <button class="tab-btn" onclick="showCalc('salary', this)">📊 Take-Home Pay</button>
+      <button class="tab-btn" onclick="showCalc('vat', this)">🧾 VAT</button>
+      <button class="tab-btn" onclick="showCalc('bmi', this)">⚖️ BMI</button>
+    </div>
+
+    <!-- STAMP DUTY -->
+    <div class="calc-card active" id="calc-stamp">
+      <div class="calc-header">
+        <div class="calc-icon">🏠</div>
+        <div>
+          <h2>Stamp Duty Calculator</h2>
+          <p>England & Northern Ireland — 2024/25 rates</p>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Property Price (£)</label>
+            <input type="number" id="sd-price" placeholder="350000" min="0">
+          </div>
+          <div class="field">
+            <label>Buyer Type</label>
+            <select id="sd-type">
+              <option value="standard">Standard</option>
+              <option value="firsttime">First-Time Buyer</option>
+              <option value="additional">Additional Property</option>
+            </select>
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcStampDuty()">Calculate Stamp Duty</button>
+        <div class="result-box" id="sd-result">
+          <div class="result-label">Stamp Duty to Pay</div>
+          <div class="result-main" id="sd-total"></div>
+          <div class="result-breakdown" id="sd-breakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INCOME TAX -->
+    <div class="calc-card" id="calc-tax">
+      <div class="calc-header">
+        <div class="calc-icon">💷</div>
+        <div>
+          <h2>Income Tax Calculator</h2>
+          <p>England, Wales & NI — 2024/25 tax year</p>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Annual Salary (£)</label>
+            <input type="number" id="tax-salary" placeholder="40000" min="0">
+          </div>
+          <div class="field">
+            <label>Tax Code</label>
+            <input type="text" id="tax-code" placeholder="1257L" value="1257L">
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcIncomeTax()">Calculate Tax</button>
+        <div class="result-box" id="tax-result">
+          <div class="result-label">Income Tax Due</div>
+          <div class="result-main" id="tax-total"></div>
+          <div class="result-breakdown" id="tax-breakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MORTGAGE -->
+    <div class="calc-card" id="calc-mortgage">
+      <div class="calc-header">
+        <div class="calc-icon">🏦</div>
+        <div>
+          <h2>Mortgage Repayment Calculator</h2>
+          <p>Monthly repayments & total cost</p>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Loan Amount (£)</label>
+            <input type="number" id="mort-amount" placeholder="250000" min="0">
+          </div>
+          <div class="field">
+            <label>Interest Rate (%)</label>
+            <input type="number" id="mort-rate" placeholder="4.5" step="0.01" min="0">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Term (years)</label>
+            <input type="number" id="mort-term" placeholder="25" min="1" max="40">
+          </div>
+          <div class="field">
+            <label>Type</label>
+            <select id="mort-type">
+              <option value="repayment">Repayment</option>
+              <option value="interest">Interest Only</option>
+            </select>
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcMortgage()">Calculate Repayments</button>
+        <div class="result-box" id="mort-result">
+          <div class="result-label">Monthly Repayment</div>
+          <div class="result-main" id="mort-monthly"></div>
+          <div class="result-breakdown" id="mort-breakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NI -->
+    <div class="calc-card" id="calc-ni">
+      <div class="calc-header">
+        <div class="calc-icon">🪪</div>
+        <div>
+          <h2>National Insurance Calculator</h2>
+          <p>Class 1 NI — 2024/25</p>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="field-row single">
+          <div class="field">
+            <label>Annual Salary (£)</label>
+            <input type="number" id="ni-salary" placeholder="40000" min="0">
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcNI()">Calculate NI</button>
+        <div class="result-box" id="ni-result">
+          <div class="result-label">Annual NI Contribution</div>
+          <div class="result-main" id="ni-total"></div>
+          <div class="result-breakdown" id="ni-breakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAKE-HOME PAY -->
+    <div class="calc-card" id="calc-salary">
+      <div class="calc-header">
+        <div class="calc-icon">📊</div>
+        <div>
+          <h2>Take-Home Pay Calculator</h2>
+          <p>Net pay after tax & NI — 2024/25</p>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Gross Annual Salary (£)</label>
+            <input type="number" id="th-salary" placeholder="45000" min="0">
+          </div>
+          <div class="field">
+            <label>Pension Contribution (%)</label>
+            <input type="number" id="th-pension" placeholder="5" min="0" max="100" step="0.5">
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcTakeHome()">Calculate Take-Home</button>
+        <div class="result-box" id="th-result">
+          <div class="result-label">Monthly Take-Home Pay</div>
+          <div class="result-main" id="th-monthly"></div>
+          <div class="result-breakdown" id="th-breakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VAT -->
+    <div class="calc-card" id="calc-vat">
+      <div class="calc-header">
+        <div class="calc-icon">🧾</div>
+        <div>
+          <h2>VAT Calculator</h2>
+          <p>Add or remove UK VAT instantly</p>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Amount (£)</label>
+            <input type="number" id="vat-amount" placeholder="100" min="0">
+          </div>
+          <div class="field">
+            <label>VAT Rate</label>
+            <select id="vat-rate">
+              <option value="20">20% — Standard</option>
+              <option value="5">5% — Reduced</option>
+              <option value="0">0% — Zero</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Mode</label>
+            <select id="vat-mode">
+              <option value="add">Add VAT (ex-VAT price)</option>
+              <option value="remove">Remove VAT (inc-VAT price)</option>
+            </select>
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcVAT()">Calculate VAT</button>
+        <div class="result-box" id="vat-result">
+          <div class="result-label">Result</div>
+          <div class="result-main" id="vat-total"></div>
+          <div class="result-breakdown" id="vat-breakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BMI -->
+    <div class="calc-card" id="calc-bmi">
+      <div class="calc-header">
+        <div class="calc-icon">⚖️</div>
+        <div>
+          <h2>BMI Calculator</h2>
+          <p>Body Mass Index for adults</p>
+        </div>
+      </div>
+      <div class="calc-body">
+        <div class="field-row">
+          <div class="field">
+            <label>Height (cm)</label>
+            <input type="number" id="bmi-height" placeholder="175" min="50" max="280">
+          </div>
+          <div class="field">
+            <label>Weight (kg)</label>
+            <input type="number" id="bmi-weight" placeholder="75" min="20" max="300">
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcBMI()">Calculate BMI</button>
+        <div class="result-box" id="bmi-result">
+          <div class="result-label">Your BMI</div>
+          <div class="result-main" id="bmi-val"></div>
+          <div class="result-breakdown" id="bmi-breakdown"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <!-- Ad unit placeholder -->
+    <div class="ad-sidebar">
+      AdSense 300×250<br>Replace with your ad code
+      <!-- <ins class="adsbygoogle" style="display:inline-block;width:300px;height:250px" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX"></ins> -->
+    </div>
+
+    <div class="side-widget">
+      <div class="side-widget-head">Quick jump</div>
+      <div class="side-widget-body">
+        <div class="quick-link" onclick="showCalcByName('stamp')"><span class="quick-link-icon">🏠</span> Stamp Duty</div>
+        <div class="quick-link" onclick="showCalcByName('tax')"><span class="quick-link-icon">💷</span> Income Tax</div>
+        <div class="quick-link" onclick="showCalcByName('mortgage')"><span class="quick-link-icon">🏦</span> Mortgage</div>
+        <div class="quick-link" onclick="showCalcByName('ni')"><span class="quick-link-icon">🪪</span> National Insurance</div>
+        <div class="quick-link" onclick="showCalcByName('salary')"><span class="quick-link-icon">📊</span> Take-Home Pay</div>
+        <div class="quick-link" onclick="showCalcByName('vat')"><span class="quick-link-icon">🧾</span> VAT</div>
+        <div class="quick-link" onclick="showCalcByName('bmi')"><span class="quick-link-icon">⚖️</span> BMI</div>
+      </div>
+    </div>
+
+    <div class="side-widget">
+      <div class="side-widget-head">2024/25 Tax Facts</div>
+      <div class="side-widget-body">
+        <div class="fact-tag">Personal Allowance</div>
+        <div class="fact-val">£12,570</div>
+        <div class="fact-desc">Tax-free income threshold</div>
+        <hr class="fact-sep">
+        <div class="fact-tag">Basic Rate</div>
+        <div class="fact-val">20%</div>
+        <div class="fact-desc">£12,571 – £50,270</div>
+        <hr class="fact-sep">
+        <div class="fact-tag">Higher Rate</div>
+        <div class="fact-val">40%</div>
+        <div class="fact-desc">£50,271 – £125,140</div>
+        <hr class="fact-sep">
+        <div class="fact-tag">Additional Rate</div>
+        <div class="fact-val">45%</div>
+        <div class="fact-desc">Over £125,140</div>
+      </div>
+    </div>
+
+    <!-- Second ad unit -->
+    <div class="ad-sidebar">
+      AdSense 300×250<br>Second slot
+    </div>
+  </aside>
+</div>
+
+<footer id="about">
+  CalcUK &mdash; Free UK calculators &mdash; Not financial advice &mdash;
+  <a href="#">Privacy</a> &middot; <a href="#">Contact</a>
+</footer>
+
+<script>
+const fmt = n => '£' + n.toLocaleString('en-GB', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtN = n => n.toLocaleString('en-GB', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+function showCalc(name, btn) {
+  document.querySelectorAll('.calc-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('calc-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+function showCalcByName(name) {
+  document.querySelectorAll('.calc-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('calc-' + name).classList.add('active');
+  document.querySelector(`.tab-btn[onclick*="'${name}'"]`).classList.add('active');
+  document.getElementById('calculators').scrollIntoView({behavior:'smooth'});
+}
+
+function filterCalcs(val) {
+  const map = {stamp:'stamp duty home property',tax:'income tax',mortgage:'mortgage loan repayment',ni:'national insurance ni',salary:'take home pay net salary',vat:'vat tax',bmi:'bmi body mass index weight'};
+  val = val.toLowerCase();
+  let best = null;
+  for (const [k,v] of Object.entries(map)) { if (v.includes(val) && val.length > 1) { best = k; break; } }
+  if (best) showCalcByName(best);
+}
+
+/* ── STAMP DUTY ── */
+function calcStampDuty() {
+  const price = parseFloat(document.getElementById('sd-price').value);
+  const type = document.getElementById('sd-type').value;
+  if (!price || price < 0) return;
+
+  let bands, extraSurcharge = 0;
+  if (type === 'firsttime') {
+    // First-time buyer relief (2024/25): 0% up to £425k, 5% £425k–£625k, standard above
+    if (price <= 425000) bands = [[425000,0]];
+    else if (price <= 625000) bands = [[425000,0],[price-425000,0.05]];
+    else bands = [[250000,0],[675000,0.05],[925000,0.10],[1500000,0.12],[Infinity,0.12]]; // no relief above 625k
+  } else {
+    bands = [[250000,0],[675000,0.05],[925000,0.10],[1500000,0.12],[Infinity,0.12]];
+    if (type === 'additional') extraSurcharge = price * 0.03;
+  }
+
+  let tax = 0, prev = 0, rows = '';
+  for (const [limit, rate] of bands) {
+    const chunk = Math.min(price, limit) - prev;
+    if (chunk <= 0) break;
+    const t = chunk * rate;
+    tax += t;
+    if (rate > 0 || chunk > 0) rows += `<div class="breakdown-row"><span>${fmt(prev+1)} – ${fmt(Math.min(price,limit))} @ ${rate*100}%</span><strong>${fmt(t)}</strong></div>`;
+    prev = limit;
+    if (prev >= price) break;
+  }
+  if (extraSurcharge > 0) {
+    tax += extraSurcharge;
+    rows += `<div class="breakdown-row"><span>Additional property surcharge (3%)</span><strong>${fmt(extraSurcharge)}</strong></div>`;
+  }
+
+  const r = document.getElementById('sd-result');
+  document.getElementById('sd-total').textContent = fmt(tax);
+  document.getElementById('sd-breakdown').innerHTML = rows + `<div class="breakdown-row" style="font-weight:600;margin-top:0.4rem;border-top:1px solid var(--border);padding-top:0.5rem"><span>Effective rate</span><strong>${(tax/price*100).toFixed(2)}%</strong></div>`;
+  r.classList.add('show');
+}
+
+/* ── INCOME TAX ── */
+function calcIncomeTax() {
+  const gross = parseFloat(document.getElementById('tax-salary').value);
+  if (!gross || gross < 0) return;
+  const personalAllowance = gross > 125140 ? 0 : gross > 100000 ? 12570 - (gross - 100000) / 2 : 12570;
+  const taxable = Math.max(0, gross - personalAllowance);
+  let tax = 0;
+  const b1 = Math.min(taxable, 37700); tax += b1 * 0.20;
+  const b2 = Math.min(Math.max(taxable - 37700, 0), 74870); tax += b2 * 0.40;
+  const b3 = Math.max(taxable - 112570, 0); tax += b3 * 0.45;
+
+  document.getElementById('tax-total').textContent = fmt(tax);
+  document.getElementById('tax-breakdown').innerHTML = `
+    <div class="breakdown-row"><span>Personal Allowance</span><strong>${fmt(personalAllowance)}</strong></div>
+    <div class="breakdown-row"><span>Basic rate (20%) on ${fmt(b1)}</span><strong>${fmt(b1*0.20)}</strong></div>
+    ${b2>0?`<div class="breakdown-row"><span>Higher rate (40%) on ${fmt(b2)}</span><strong>${fmt(b2*0.40)}</strong></div>`:''}
+    ${b3>0?`<div class="breakdown-row"><span>Additional rate (45%) on ${fmt(b3)}</span><strong>${fmt(b3*0.45)}</strong></div>`:''}
+    <div class="breakdown-row" style="font-weight:600;border-top:1px solid var(--border);padding-top:0.5rem;margin-top:0.4rem"><span>Effective rate</span><strong>${(tax/gross*100).toFixed(2)}%</strong></div>`;
+  document.getElementById('tax-result').classList.add('show');
+}
+
+/* ── MORTGAGE ── */
+function calcMortgage() {
+  const P = parseFloat(document.getElementById('mort-amount').value);
+  const annualRate = parseFloat(document.getElementById('mort-rate').value) / 100;
+  const years = parseInt(document.getElementById('mort-term').value);
+  const type = document.getElementById('mort-type').value;
+  if (!P || !annualRate || !years) return;
+
+  let monthly;
+  if (type === 'interest') {
+    monthly = P * (annualRate / 12);
+  } else {
+    const r = annualRate / 12, n = years * 12;
+    monthly = P * (r * Math.pow(1+r,n)) / (Math.pow(1+r,n)-1);
+  }
+  const total = monthly * years * 12;
+  const interest = total - (type === 'interest' ? 0 : P);
+
+  document.getElementById('mort-monthly').textContent = fmt(monthly);
+  document.getElementById('mort-breakdown').innerHTML = `
+    <div class="breakdown-row"><span>Total repaid over ${years} yrs</span><strong>${fmt(total)}</strong></div>
+    <div class="breakdown-row"><span>Total interest</span><strong>${fmt(type==='interest'?total:interest)}</strong></div>
+    <div class="breakdown-row"><span>Loan to repay</span><strong>${fmt(P)}</strong></div>`;
+  document.getElementById('mort-result').classList.add('show');
+}
+
+/* ── NI ── */
+function calcNI() {
+  const gross = parseFloat(document.getElementById('ni-salary').value);
+  if (!gross || gross < 0) return;
+  const PT = 12570, UEL = 50270;
+  let ni = 0;
+  const band1 = Math.min(Math.max(gross - PT, 0), UEL - PT); ni += band1 * 0.08;
+  const band2 = Math.max(gross - UEL, 0); ni += band2 * 0.02;
+
+  document.getElementById('ni-total').textContent = fmt(ni);
+  document.getElementById('ni-breakdown').innerHTML = `
+    <div class="breakdown-row"><span>8% on £${fmtN(PT+1)} – £${fmtN(Math.min(gross,UEL))}</span><strong>${fmt(band1*0.08)}</strong></div>
+    ${band2>0?`<div class="breakdown-row"><span>2% on above £${fmtN(UEL)}</span><strong>${fmt(band2*0.02)}</strong></div>`:''}
+    <div class="breakdown-row" style="font-weight:600;border-top:1px solid var(--border);padding-top:0.5rem;margin-top:0.4rem"><span>Monthly NI</span><strong>${fmt(ni/12)}</strong></div>`;
+  document.getElementById('ni-result').classList.add('show');
+}
+
+/* ── TAKE HOME ── */
+function calcTakeHome() {
+  const gross = parseFloat(document.getElementById('th-salary').value);
+  const pensionPct = parseFloat(document.getElementById('th-pension').value) || 0;
+  if (!gross || gross < 0) return;
+
+  const pension = gross * pensionPct / 100;
+  const taxableGross = gross - pension;
+  const PA = taxableGross > 125140 ? 0 : taxableGross > 100000 ? 12570 - (taxableGross-100000)/2 : 12570;
+  const taxable = Math.max(0, taxableGross - PA);
+  const b1 = Math.min(taxable,37700); let tax = b1*0.20;
+  const b2 = Math.min(Math.max(taxable-37700,0),74870); tax += b2*0.40;
+  const b3 = Math.max(taxable-112570,0); tax += b3*0.45;
+
+  const PT=12570, UEL=50270;
+  const nb1 = Math.min(Math.max(gross-PT,0),UEL-PT); let ni = nb1*0.08;
+  const nb2 = Math.max(gross-UEL,0); ni += nb2*0.02;
+
+  const net = gross - tax - ni - pension;
+
+  document.getElementById('th-monthly').textContent = fmt(net/12);
+  document.getElementById('th-breakdown').innerHTML = `
+    <div class="breakdown-row"><span>Gross salary</span><strong>${fmt(gross)}</strong></div>
+    <div class="breakdown-row"><span>Income tax</span><strong>−${fmt(tax)}</strong></div>
+    <div class="breakdown-row"><span>National Insurance</span><strong>−${fmt(ni)}</strong></div>
+    ${pension>0?`<div class="breakdown-row"><span>Pension (${pensionPct}%)</span><strong>−${fmt(pension)}</strong></div>`:''}
+    <div class="breakdown-row" style="font-weight:600;border-top:1px solid var(--border);padding-top:0.5rem;margin-top:0.4rem"><span>Annual take-home</span><strong>${fmt(net)}</strong></div>`;
+  document.getElementById('th-result').classList.add('show');
+}
+
+/* ── VAT ── */
+function calcVAT() {
+  const amount = parseFloat(document.getElementById('vat-amount').value);
+  const rate = parseFloat(document.getElementById('vat-rate').value) / 100;
+  const mode = document.getElementById('vat-mode').value;
+  if (!amount || amount < 0) return;
+
+  let vatAmount, gross, net;
+  if (mode === 'add') {
+    net = amount; vatAmount = net * rate; gross = net + vatAmount;
+    document.getElementById('vat-total').textContent = fmt(gross);
+    document.getElementById('vat-breakdown').innerHTML = `
+      <div class="breakdown-row"><span>Net (ex-VAT)</span><strong>${fmt(net)}</strong></div>
+      <div class="breakdown-row"><span>VAT (${rate*100}%)</span><strong>${fmt(vatAmount)}</strong></div>
+      <div class="breakdown-row"><span>Gross (inc-VAT)</span><strong>${fmt(gross)}</strong></div>`;
+  } else {
+    gross = amount; net = gross / (1 + rate); vatAmount = gross - net;
+    document.getElementById('vat-total').textContent = fmt(net);
+    document.getElementById('vat-breakdown').innerHTML = `
+      <div class="breakdown-row"><span>Gross (inc-VAT)</span><strong>${fmt(gross)}</strong></div>
+      <div class="breakdown-row"><span>VAT removed (${rate*100}%)</span><strong>−${fmt(vatAmount)}</strong></div>
+      <div class="breakdown-row"><span>Net (ex-VAT)</span><strong>${fmt(net)}</strong></div>`;
+  }
+  document.getElementById('vat-result').classList.add('show');
+}
+
+/* ── BMI ── */
+function calcBMI() {
+  const h = parseFloat(document.getElementById('bmi-height').value) / 100;
+  const w = parseFloat(document.getElementById('bmi-weight').value);
+  if (!h || !w) return;
+  const bmi = w / (h * h);
+  let cat = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Healthy weight' : bmi < 30 ? 'Overweight' : 'Obese';
+
+  document.getElementById('bmi-val').textContent = bmi.toFixed(1);
+  document.getElementById('bmi-breakdown').innerHTML = `
+    <div class="breakdown-row"><span>Category</span><strong>${cat}</strong></div>
+    <div class="breakdown-row"><span>Healthy range for your height</span><strong>${(18.5*h*h).toFixed(1)}–${(24.9*h*h).toFixed(1)} kg</strong></div>
+    <div style="font-size:0.75rem;color:var(--ink2);margin-top:0.6rem">BMI is a general guide only and does not account for muscle mass, age, or ethnicity. Consult a GP for advice.</div>`;
+  document.getElementById('bmi-result').classList.add('show');
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const active = document.querySelector('.calc-card.active .calc-btn');
+    if (active) active.click();
+  }
+});
+</script>
+</body>
+</html>
